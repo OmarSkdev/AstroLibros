@@ -1,0 +1,37 @@
+---
+import type { GetStaticPaths } from "astro";
+import Layout from "../../layouts/Layout.astro";
+import { getCollection } from "astro:content";
+import { render } from "astro:content";
+
+export async function getStaticPaths() {
+    const libros = await getCollection("books")
+
+    return libros.map((libro) => ({
+        params : { id: libro.slug },
+        props : { libro  }
+    }))
+}
+
+const { libro } = Astro.props;
+const { data } = libro
+const { title, author, img, readtime, description, buy } = data
+
+const { Content} = await render(libro)
+---
+
+<Layout title={`${title} - Dev Libros`}>
+    <div class="flex gap-12">
+        <aside class="flex flex-col items-center gap-4">
+            <img class="rounded w-72 h-auto" src={`/${img}`} alt={title}>
+        </aside>
+    
+    <main>
+      <h1 class="text-4xl font-bold mb-4">{title}</h1>
+      <div>
+        <Content />
+      </div>
+      
+    </main>
+    </div>
+</Layout>
