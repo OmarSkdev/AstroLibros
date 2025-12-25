@@ -3,6 +3,9 @@ import type { GetStaticPaths } from "astro";
 import Layout from "../../layouts/Layout.astro";
 import { getCollection } from "astro:content";
 import { render } from "astro:content";
+import { SHOW_BUY_BUTTON } from "astro:env/server"
+import { loadRenderers } from "astro:container";
+import AmazonLogo from '../../components/AmazonLogo.astro';
 
 export async function getStaticPaths() {
     const libros = await getCollection("books")
@@ -30,6 +33,21 @@ const { Content} = await render(libro)
                 alt={title}
                 transition:name={`img-${slug}`} 
             >
+            <span class="text-xs" id="score"></span>
+            {
+                SHOW_BUY_BUTTON && (
+                    <a
+                        href={buy.spain}
+                        title="Comprar libro"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="text-balance inline-flex gap-2 items-center bg-yellow-400 hover:bg-yellow-500 active:bg-yellow-600 text-black font-bold py-2 px-4 rounded-lg border border-yellow-500 transition duration-200 ease-in-out hover:scale-105 justify-center text-center"
+                        >
+                        Comprar en Amazon
+                        <AmazonLogo />
+                    </a>
+                )
+            }
         </aside>
     
     <main>
@@ -46,3 +64,16 @@ const { Content} = await render(libro)
     </main>
     </div>
 </Layout>
+
+<script>
+    import { SCORE_API_ENDPOINT } from "astro:env/client";
+
+    const scoreElement = document.querySelector('#score')
+    fetch(SCORE_API_ENDPOINT)
+        .then(res => res.text())
+        .then(scoreValue => {
+            if (scoreElement) {
+                scoreElement.innerHTML = `⏳ Puntuación: ${scoreValue.trim()}/5`
+            }
+        })
+</script> 
